@@ -357,9 +357,21 @@ fn roundtrip_signed_bits() {
 }
 
 #[test]
-fn parse_hex_rejects_sign() {
-    assert!(from_str::<TestFlags>("0x+1").is_err());
+fn parse_hex_sign() {
+    bitflags! {
+        #[derive(Debug, PartialEq, Eq, Clone, Copy)]
+        struct SignedFlags: i8 {
+            const A = 1;
+        }
+    }
+
+    // Hex numbers accept whatever `from_str_radix` does, including a sign
+    assert_eq!(1, from_str::<TestFlags>("0x+1").unwrap().bits());
+    assert_eq!(-1, from_str::<SignedFlags>("0x-1").unwrap().bits());
+    assert_eq!(-128, from_str::<SignedFlags>("0x-80").unwrap().bits());
+
     assert!(from_str::<TestFlags>("0x-1").is_err());
     assert!(from_str::<TestFlags>("0x+").is_err());
     assert!(from_str::<TestFlags>("0x1ff").is_err());
+    assert!(from_str::<SignedFlags>("0x1ff").is_err());
 }
